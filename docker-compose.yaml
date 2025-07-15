@@ -1,0 +1,166 @@
+networks:
+  deploy_laravel_vue_crud:
+
+services:
+  server:
+    image: 'nginx:stable-alpine'
+    #ulimits:
+      #nofile:
+        #soft: 1048576
+        #hard: 1048576
+    #deploy:
+      #resources:
+        #limits:
+          #cpus: '1'
+          #memory: '2G'
+    build:
+      context: .
+      dockerfile: dockerfiles/nginx.dockerfile
+    ports:
+      - 80:80
+      # - 443:443
+    volumes:
+      - ./backend:/var/www/html
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - php
+      - postgres
+      - redis
+    container_name: deploy_laravel_vue_crud
+    networks:
+      - deploy_laravel_vue_crud
+
+  frontend:
+    build:
+      context: .
+      dockerfile: dockerfiles/quasar.dev.dockerfile
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.quasar
+    environment:
+      - NODE_ENV=development
+      - HOST=0.0.0.0
+      - PORT=8080
+    depends_on:
+      - server
+    container_name: frontend_laravel_vue
+    networks:
+      - deploy_laravel_vue_crud
+
+  quasar-create:
+    build:
+      context: .
+      dockerfile: dockerfiles/quasar.create.dockerfile
+    volumes:
+      - ./frontend:/app
+    networks:
+      - deploy_laravel_vue_crud
+
+  postgres:
+    image: postgres:15.3-alpine
+    container_name: postgres_laravel_crk
+    restart: always
+    # set shared memory limit when using docker-compose
+    shm_size: 128mb
+    # or set shared memory limit when deploy via swarm stack
+    #volumes:
+    #  - type: tmpfs
+    #    target: /dev/shm
+    #    tmpfs:
+    #      size: 134217728 # 128*2^20 bytes = 128Mb
+    environment:
+      - POSTGRES_DB=laravel_vue_db_app
+      - POSTGRES_USER=test_user
+      - POSTGRES_PASSWORD=pwd
+    ports:
+      - "5432:5432"
+    volumes:
+      - /opt/postgres_data:/var/lib/postgresql/data
+    networks:
+      - deploy_laravel_vue_crud
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: pgadmin_deploy_laravel_vue_crud
+    restart: always
+    depends_on:
+      - postgres
+    environment:
+      PGADMIN_DEFAULT_EMAIL: user@localhost.com
+      PGADMIN_DEFAULT_PASSWORD: password
+    user: '$UID:$GID'
+    ports:
+      - 8888:80
+    volumes:
+      - /opt/pgadmin_data:/var/lib/pgadmin
+    networks:
+      - deploy_laravel_vue_crud
+
+  php:
+    build:
+      context: .
+      dockerfile: dockerfiles/php.dockerfile
+    volumes:
+      - ./backend:/var/www/html:delegated
+    container_name: hp__deploy_laravel_vue_crud
+    networks:
+      - deploy_laravel_vue_crud
+    depends_on:
+      - postgres
+
+  redis:
+    image: redis:alpine
+    container_name: redis_gke_deploy
+    restart: unless-stopped
+    ports:
+      - 6379:6379
+    networks:
+      - deploy_laravel_vue_crud
+    command: redis-server --appendonly yes --replica-read-only no
+
+  composer:
+    build:
+      context: ./dockerfiles
+      dockerfile: composer.dockerfile
+    volumes:
+      - ./backend:/var/www/html
+    depends_on:
+      - php
+    networks:
+      - deploy_laravel_vue_crud
+  artisan:
+    build:
+      context: .
+      dockerfile: dockerfiles/php.dockerfile
+    volumes:
+      - ./backend:/var/www/html
+    entrypoint: ["php", "/var/www/html/artisan"]
+    networks:
+      - deploy_laravel_vue_crud
+    depends_on:
+    - php
+  scheduler:
+    build:
+      context: .
+      dockerfile: dockerfiles/php.dockerfile
+    container_name: cheduler__deploy_laravel_vue_crud
+    volumes:
+      - ./backend:/var/www/html
+    working_dir: /var/www/html
+    entrypoint: [ "php", "artisan", "schedule:work" ]
+    networks:
+      - deploy_laravel_vue_crud
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: mail_gke_deploy
+    ports:
+      - 1025:1025
+      - 8025:8025
+    networks:
+      - deploy_laravel_vue_crud
+
+
+
+
