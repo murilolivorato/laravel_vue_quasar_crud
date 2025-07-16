@@ -21,7 +21,7 @@ spec:
       - name: ghcr-secret
       containers:
       - name: quasar-frontend
-        image: ghcr.io/murilolivorato/laravel-vue-crud/frontend:v1.0.0
+        image: ghcr.io/murilolivorato/laravel-vue-crud/frontend:latest
         imagePullPolicy: Always
         ports:
         - containerPort: 8080
