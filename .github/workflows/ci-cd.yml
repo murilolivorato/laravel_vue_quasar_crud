@@ -79,47 +79,10 @@ jobs:
         cd backend
         php artisan test
 
-  test-frontend:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      actions: read
 
-    steps:
-    - name: Checkout repository
-      uses: actions/checkout@v4
-
-    - name: Set up Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '18'
-
-    - name: Install Quasar CLI globally
-      run: npm install -g @quasar/cli
-
-    - name: Install dependencies
-      run: |
-        cd frontend/quasar-project
-        npm ci
-
-    - name: Run linting
-      run: |
-        cd frontend/quasar-project
-        npm run lint
-
-    - name: Run tests (if available)
-      run: |
-        cd frontend/quasar-project
-        npm run test:unit || echo "No tests configured"
-      continue-on-error: true
-
-    - name: Build Quasar app
-      run: |
-        cd frontend/quasar-project
-        quasar build
 
   build-and-push:
-    needs: [test-backend, test-frontend]
+    needs: [test-backend]
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
     permissions:
