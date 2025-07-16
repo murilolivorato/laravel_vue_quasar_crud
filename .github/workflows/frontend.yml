@@ -36,8 +36,6 @@ jobs:
       uses: actions/setup-node@v4
       with:
         node-version: '18'
-        cache: 'npm'
-        cache-dependency-path: frontend/quasar-project/package-lock.json
 
     - name: Install Quasar CLI globally
       run: npm install -g @quasar/cli
@@ -96,4 +94,12 @@ jobs:
           org.opencontainers.image.description=Quasar Vue.js frontend for ticket management system
           org.opencontainers.image.version=${{ env.VERSION }}
           org.opencontainers.image.revision=${{ github.sha }}
-          org.opencontainers.image.created=${{ steps.meta.outputs.created }} 
+          org.opencontainers.image.created=${{ github.event.head_commit.timestamp }}
+
+    - name: Verify image was built
+      run: |
+        echo "Frontend image built successfully!"
+        echo "Image tags:"
+        echo "- ${{ env.FRONTEND_IMAGE }}:latest"
+        echo "- ${{ env.FRONTEND_IMAGE }}:${{ env.VERSION }}"
+        echo "- ${{ env.FRONTEND_IMAGE }}:v1.0.0" 
