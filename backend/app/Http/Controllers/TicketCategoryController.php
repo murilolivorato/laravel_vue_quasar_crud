@@ -31,11 +31,15 @@ class TicketCategoryController extends ApiController
      */
     public function store(SaveTicketCategoryRequest $request): JsonResponse
     {
-
         $validated = $request->validated();
 
-        // For now, we'll use a default user. In a real app, this would come from auth
-        $validated['created_by'] = 1; // Default to first user
+        // Get the first user or create one if none exists
+        $user = \App\Models\User::first();
+        if (!$user) {
+            $user = \App\Models\User::factory()->create();
+        }
+        
+        $validated['created_by'] = $user->id;
 
         $ticketCategory = TicketCategory::create($validated);
 

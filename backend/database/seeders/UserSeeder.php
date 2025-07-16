@@ -14,28 +14,15 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        // Create admin user
-        User::create([
-            'name' => 'Admin User',
-            'email' => 'admin@example.com',
-            'password' => Hash::make('password'),
-            'email_verified_at' => now(),
-        ]);
+        // Create users using factory
+        $userCount = 5; // You can adjust this number
+        
+        $this->command->info("Creating {$userCount} users...");
+        
+        User::factory()
+            ->count($userCount)
+            ->create();
 
-        // Create regular user
-        User::create([
-            'name' => 'John Doe',
-            'email' => 'john@example.com',
-            'password' => Hash::make('password'),
-            'email_verified_at' => now(),
-        ]);
-
-        // Create another user
-        User::create([
-            'name' => 'Jane Smith',
-            'email' => 'jane@example.com',
-            'password' => Hash::make('password'),
-            'email_verified_at' => now(),
-        ]);
+        $this->command->info("Successfully created {$userCount} users!");
     }
 }

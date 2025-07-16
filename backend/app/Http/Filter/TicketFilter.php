@@ -2,7 +2,7 @@
 
 namespace App\Http\Filter;
 
-class TicketFiler extends QueryFilter
+class TicketFilter extends QueryFilter
 {
     public function title($value)
     {

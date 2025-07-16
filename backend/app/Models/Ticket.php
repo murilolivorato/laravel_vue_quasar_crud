@@ -5,11 +5,14 @@ namespace App\Models;
 use App\Enums\TicketStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Http\Filter\QueryFilter;
 use Illuminate\Database\Eloquent\Builder;
 
 class Ticket extends Model
 {
+    use HasFactory;
+    
     protected $fillable = [
         'title',
         'description',

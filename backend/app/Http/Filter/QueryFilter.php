@@ -25,6 +25,7 @@ class QueryFilter
 
         return $this->builder;
     }
+    
     // NOW ARE APPLING THE POSSIBILITY TO SEARCH AND BRING THE INCLUDE THAT WE WANT  
     public function include($value) {
         // WE WILL MAKE THE REQUEST WITH THE INCLUDE SEPARATED BY COMA
@@ -48,6 +49,7 @@ class QueryFilter
                 $this->$key($value);
             }
         }
+        $this->builder->orderBy('created_at', 'desc');
 
         return $builder;
     }

@@ -8,8 +8,8 @@ trait ApiResponse
     public function successResponse($data = null, $message = null, $code = Response::HTTP_OK)
     {
         $response = [
-            'data' => $data,
-            'status' => $code
+            'success' => true,
+            'data' => $data
         ];
         
         if ($message) {

@@ -27,12 +27,12 @@ class SaveTicketCategoryRequest extends FormRequest
         if ($this->isMethod('PUT') || $this->isMethod('PATCH')) {
             $category = $this->route('ticket_category');
             if ($category && $category->exists) {
-                $rules[] = 'unique:ticket_categories,name,' . $category->id;
+                $rules[] = Rule::unique('ticket_categories', 'name')->ignore($category->id);
             } else {
-                $rules[] = 'unique:ticket_categories,name';
+                $rules[] = Rule::unique('ticket_categories', 'name');
             }
         } else {
-            $rules[] = 'unique:ticket_categories,name';
+            $rules[] = Rule::unique('ticket_categories', 'name');
         }
         
         return [

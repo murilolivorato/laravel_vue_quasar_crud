@@ -16,38 +16,32 @@ class TicketSeeder extends Seeder
      */
     public function run(): void
     {
-        $adminUser = User::where('email', 'admin@example.com')->first();
-        $johnUser = User::where('email', 'john@example.com')->first();
-        $janeUser = User::where('email', 'jane@example.com')->first();
-
+        // Get existing users and categories
+        $users = User::all();
         $categories = TicketCategory::all();
 
-        $tickets = [
-            [
-                'title' => 'Login page not working',
-                'description' => 'I cannot log in to my account. The page shows an error.',
-                'status' => TicketStatus::OPEN->value,
-                'category_id' => $categories->where('name', 'Technical Support')->first()->id,
-                'created_by' => $johnUser->id,
-            ],
-            [
-                'title' => 'Add dark mode feature',
-                'description' => 'Please add a dark mode option to the application.',
-                'status' => TicketStatus::IN_PROGRESS->value,
-                'category_id' => $categories->where('name', 'Feature Request')->first()->id,
-                'created_by' => $janeUser->id,
-            ],
-            [
-                'title' => 'Payment processing error',
-                'description' => 'Getting an error when trying to process payment.',
-                'status' => TicketStatus::RESOLVED->value,
-                'category_id' => $categories->where('name', 'Billing Questions')->first()->id,
-                'created_by' => $adminUser->id,
-            ],
-        ];
-
-        foreach ($tickets as $ticketData) {
-            Ticket::create($ticketData);
+        if ($users->isEmpty()) {
+            $this->command->warn('No users found. Creating some users first...');
+            $users = User::factory()->count(3)->create();
         }
+
+        if ($categories->isEmpty()) {
+            $this->command->warn('No categories found. Creating some categories first...');
+            $categories = TicketCategory::factory()->count(3)->create();
+        }
+
+        // Create tickets using factory
+        $ticketCount = 10; // You can adjust this number
+        
+        $this->command->info("Creating {$ticketCount} tickets...");
+        
+        Ticket::factory()
+            ->count($ticketCount)
+            ->create([
+                'created_by' => $users->random()->id,
+                'category_id' => $categories->random()->id,
+            ]);
+
+        $this->command->info("Successfully created {$ticketCount} tickets!");
     }
 }

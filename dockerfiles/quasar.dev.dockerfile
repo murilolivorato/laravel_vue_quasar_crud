@@ -5,14 +5,14 @@ WORKDIR /app
 # Install Quasar CLI globally
 RUN npm install -g @quasar/cli
 
-# First copy package files
-COPY frontend/package*.json ./
+# Copy the entire quasar project
+COPY frontend/quasar-project/ ./quasar-project/
 
-# Install dependencies with specific chart.js version
-RUN npm install chart.js
+# Change to the quasar project directory
+WORKDIR /app/quasar-project
 
-# Copy the rest of the frontend code
-COPY frontend/ .
+# Install dependencies
+RUN npm install
 
 # Expose port 8080
 EXPOSE 8080
