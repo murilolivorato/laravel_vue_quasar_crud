@@ -20,20 +20,6 @@ jobs:
       contents: read
       actions: read
 
-    services:
-      postgres:
-        image: postgres:15
-        env:
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: laravel_vue_db_app
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
-
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
@@ -42,7 +28,7 @@ jobs:
       uses: shivammathur/setup-php@v2
       with:
         php-version: '8.3'
-        extensions: mbstring, xml, ctype, iconv, intl, pdo, pdo_pgsql, pgsql, zip, gd, bcmath, opcache, exif
+        extensions: mbstring, xml, ctype, iconv, intl, pdo, pdo_sqlite, sqlite3, zip, gd, bcmath, opcache, exif
         coverage: xdebug
 
     - name: Install Composer dependencies
@@ -60,35 +46,38 @@ jobs:
         cd backend
         php artisan key:generate
 
+    - name: Configure database connection for testing
+      run: |
+        cd backend
+        sed -i 's/DB_CONNECTION=.*/DB_CONNECTION=sqlite/' .env
+        sed -i 's/DB_DATABASE=.*/DB_DATABASE=database\/database.sqlite/' .env
+        # Remove PostgreSQL specific settings
+        sed -i '/DB_HOST=/d' .env
+        sed -i '/DB_PORT=/d' .env
+        sed -i '/DB_USERNAME=/d' .env
+        sed -i '/DB_PASSWORD=/d' .env
+
     - name: Configure database
       run: |
         cd backend
         php artisan config:cache
         php artisan route:cache
 
+    - name: Create SQLite database
+      run: |
+        cd backend
+        mkdir -p database
+        touch database/database.sqlite
+
     - name: Run database migrations
       run: |
         cd backend
         php artisan migrate --force
-      env:
-        DB_CONNECTION: pgsql
-        DB_HOST: localhost
-        DB_PORT: 5432
-        DB_DATABASE: laravel_vue_db_app
-        DB_USERNAME: postgres
-        DB_PASSWORD: postgres
 
     - name: Run backend tests
       run: |
         cd backend
         php artisan test
-      env:
-        DB_CONNECTION: pgsql
-        DB_HOST: localhost
-        DB_PORT: 5432
-        DB_DATABASE: laravel_vue_db_app
-        DB_USERNAME: postgres
-        DB_PASSWORD: postgres
 
   test-frontend:
     runs-on: ubuntu-latest
