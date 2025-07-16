@@ -21,7 +21,7 @@ spec:
       - name: ghcr-secret
       containers:
       - name: laravel-backend
-        image: ghcr.io/murilolivorato/laravel-vue-crud/backend:latest
+        image: ghcr.io/murilolivorato/laravel_vue_crud/backend:latest
         imagePullPolicy: Always
         ports:
         - containerPort: 80
