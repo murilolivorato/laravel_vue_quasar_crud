@@ -65,7 +65,6 @@ class UserController extends ApiController
     public function update(SaveUserRequest $request, User $user): JsonResponse
     {
         $user->update($request->validated());
-
         return $this->successResponse(
             new UserResource($user),
             'User updated successfully'

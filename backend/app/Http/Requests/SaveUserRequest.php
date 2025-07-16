@@ -22,13 +22,29 @@ class SaveUserRequest extends FormRequest
      */
     public function rules(): array
     {
-    
-        $userId = $this->isMethod('PUT') || $this->isMethod('PATCH') ? $this->route('user') : null; 
-        return  [
+        $rules = [
             'name' => 'required|string|max:255',
-            'email' => ($this->isMethod('PUT') || $this->isMethod('PATCH') ? 'sometimes|' : 'required|') . 'email|min:3|max:100|unique:users,email,' . $userId,
             'password' => 'required|string|min:8',
         ];
+        
+        $emailRules = ['email', 'min:3', 'max:100'];
+        
+        if ($this->isMethod('PUT') || $this->isMethod('PATCH')) {
+            $emailRules = ['sometimes'] + $emailRules;
+            $user = $this->route('user');
+            if ($user && $user->exists) {
+                $emailRules[] = 'unique:users,email,' . $user->id;
+            } else {
+                $emailRules[] = 'unique:users,email';
+            }
+        } else {
+            $emailRules = ['required'] + $emailRules;
+            $emailRules[] = 'unique:users,email';
+        }
+        
+        $rules['email'] = $emailRules;
+        
+        return $rules;
     }
 
     /**

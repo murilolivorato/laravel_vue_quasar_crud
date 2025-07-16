@@ -22,12 +22,22 @@ class SaveTicketCategoryRequest extends FormRequest
      */
     public function rules(): array
     {
-     
-        $categoryId = $this->isMethod('PUT') || $this->isMethod('PATCH') ? $this->route('ticket_category') : null;
+        $rules = ['required', 'string', 'max:255'];
+        
+        if ($this->isMethod('PUT') || $this->isMethod('PATCH')) {
+            $category = $this->route('ticket_category');
+            if ($category && $category->exists) {
+                $rules[] = 'unique:ticket_categories,name,' . $category->id;
+            } else {
+                $rules[] = 'unique:ticket_categories,name';
+            }
+        } else {
+            $rules[] = 'unique:ticket_categories,name';
+        }
+        
         return [
-            'name' => 'required|string|max:255|unique:ticket_categories,name,' . $categoryId,
+            'name' => $rules,
         ];
-     
     }
 
     /**

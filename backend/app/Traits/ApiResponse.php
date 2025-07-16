@@ -5,10 +5,20 @@ use Illuminate\Http\Response;
 
 trait ApiResponse
 {
-    public function successResponse($data = null, $code = Response::HTTP_OK)
+    public function successResponse($data = null, $message = null, $code = Response::HTTP_OK)
     {
-         return response()->json($data, $code);
+        $response = [
+            'data' => $data,
+            'status' => $code
+        ];
+        
+        if ($message) {
+            $response['message'] = $message;
+        }
+        
+        return response()->json($response, $code);
     }
+    
     public function validResponse($data, $code = Response::HTTP_OK)
     {
         return response()->json(['data' => $data], $code);

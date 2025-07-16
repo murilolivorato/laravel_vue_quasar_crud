@@ -31,15 +31,16 @@ class TicketCategoryController extends ApiController
      */
     public function store(SaveTicketCategoryRequest $request): JsonResponse
     {
+
         $validated = $request->validated();
 
         // For now, we'll use a default user. In a real app, this would come from auth
         $validated['created_by'] = 1; // Default to first user
 
-        $category = TicketCategory::create($validated);
+        $ticketCategory = TicketCategory::create($validated);
 
         return $this->successResponse(
-            new TicketCategoryResource($category->load('creator')),
+            new TicketCategoryResource($ticketCategory->load('creator')),
             'Category created successfully',
             201
         );
@@ -48,24 +49,23 @@ class TicketCategoryController extends ApiController
     /**
      * Display the specified resource.
      */
-    public function show(TicketCategory $category): JsonResponse
+    public function show(TicketCategory $ticketCategory): JsonResponse
     {
-        $category->load(['creator', 'tickets']);
+        $ticketCategory->load(['creator', 'tickets']);
 
         return $this->successResponse(
-            new TicketCategoryResource($category)
+            new TicketCategoryResource($ticketCategory)
         );
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(SaveTicketCategoryRequest $request, TicketCategory $category): JsonResponse
+    public function update(SaveTicketCategoryRequest $request, TicketCategory $ticketCategory): JsonResponse
     {
-        $category->update($request->validated());
-
+        $ticketCategory->update($request->validated());
         return $this->successResponse(
-            new TicketCategoryResource($category->load('creator')),
+            new TicketCategoryResource($ticketCategory->load('creator')),
             'Category updated successfully'
         );
     }
@@ -73,9 +73,9 @@ class TicketCategoryController extends ApiController
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(DeleteTicketCategoryRequest $request, TicketCategory $category): JsonResponse
+    public function destroy(DeleteTicketCategoryRequest $request, TicketCategory $ticketCategory): JsonResponse
     {
-        $category->delete();
+        $ticketCategory->delete();
 
         return $this->successResponse(
             null,

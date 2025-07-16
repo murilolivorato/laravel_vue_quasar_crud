@@ -10,14 +10,14 @@ use App\Http\Resources\TicketResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\Rule;
-use App\Http\Filter\TicketFiler;
+use App\Http\Filter\TicketFilter;
 
 class TicketController extends ApiController
 {
     /**
      * Display a listing of the resource.
      */
-    public function index(TicketFiler $filter, Request $request): JsonResponse
+    public function index(TicketFilter $filter, Request $request): JsonResponse
     {
         $tickets = Ticket::with(['category', 'creator'])
             ->orderBy('created_at', 'desc')
