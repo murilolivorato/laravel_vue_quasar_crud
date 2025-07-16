@@ -378,44 +378,46 @@ docker-compose exec php php artisan test
 docker-compose exec php php artisan test --filter=TicketControllerTest
 ```
 
-## Deployment
+## 🚀 Deployment
 
-### 1. Build and Push Images
+### GitHub Actions (Automatic)
 
-```bash
-# Build frontend image
-docker build -t ghcr.io/<your_repository>/laravel-vue-crud/frontend:v1.0.0 -f Dockerfile.frontend .
+The application is automatically built and pushed to GitHub Container Registry via GitHub Actions:
 
-# Build backend image
-docker build -t ghcr.io/<your_repository>/laravel-vue-crud/backend:v1.0.0 -f Dockerfile.backend .
+1. **Push to main branch** - Triggers automatic build and push
+2. **Images are available at**:
+   - `ghcr.io/murilolivorato/laravel-vue-crud/backend:latest`
+   - `ghcr.io/murilolivorato/laravel-vue-crud/frontend:latest`
 
-# Login to GitHub Container Registry
-echo YOUR_TOKEN_HERE | docker login ghcr.io -u murilolivorato --password-stdin
+### Linode Kubernetes Deployment
 
-# Push images to GitHub Container Registry
-docker push ghcr.io/<your_repository>/laravel-vue-crud/frontend:v1.0.0
-docker push ghcr.io/<your_repository>/laravel-vue-crud/backend:v1.0.0
-```
+#### Prerequisites
+- Linode Kubernetes cluster running
+- `kubectl` configured with your cluster
+- GitHub Personal Access Token
 
-
-### 2. Kubernetes Deployment
+#### Quick Start
 
 ```bash
-# Create namespace
-kubectl apply -f kube-manifests/namespaces.yaml
+# 1. Create namespaces
+kubectl apply -f k8s/namespaces.yaml
 
-# Create registry secret
+# 2. Create GitHub Container Registry secret
 kubectl create secret docker-registry ghcr-secret \
   --docker-server=ghcr.io \
-  --docker-username=<your-username> \
-  --docker-password=<your-password> \
+  --docker-username=murilolivorato \
+  --docker-password=YOUR_GITHUB_TOKEN \
   --namespace=production
 
-# Deploy the application
-kubectl apply -f kube-manifests/
+# 3. Deploy the application
+kubectl apply -f k8s/
 ```
 
-### 3. Verify Deployment
+#### Manual Step-by-Step Deployment
+
+For detailed manual deployment instructions, see [k8s/README.md](k8s/README.md).
+
+#### Verify Deployment
 
 ```bash
 # Check pods status
@@ -426,6 +428,9 @@ kubectl get services -n production
 
 # Check ingress
 kubectl get ingress -n production
+
+# Get external IP
+kubectl get service -n ingress-nginx
 ```
 
 ```

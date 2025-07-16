@@ -6,7 +6,7 @@ metadata:
 data:
   default.conf: |
     server {
-        listen 80;
+        listen 8080;
         server_name _;  # Changed from localhost to _ to accept all hostnames
         root /usr/share/nginx/html;
         index index.html;
@@ -28,7 +28,7 @@ data:
 
         # Handle API requests - proxy to Laravel backend
         location /api/ {
-            proxy_pass http://laravel:80;
+            proxy_pass http://laravel-backend-service:80;
             proxy_http_version 1.1;
             proxy_set_header Upgrade $http_upgrade;
             proxy_set_header Connection 'upgrade';
