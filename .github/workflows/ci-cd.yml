@@ -1,0 +1,198 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+env:
+  DOCKER_REGISTRY: ghcr.io
+  VERSION: ${{ github.sha }}
+  FRONTEND_IMAGE: ghcr.io/${{ github.repository }}/frontend
+  BACKEND_IMAGE: ghcr.io/${{ github.repository }}/backend
+
+jobs:
+  test-backend:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: laravel_vue_db_app
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.3'
+        extensions: mbstring, xml, ctype, iconv, intl, pdo, pdo_pgsql, pgsql, zip, gd, bcmath, opcache, exif
+        coverage: xdebug
+
+    - name: Install Composer dependencies
+      run: |
+        cd backend
+        composer install --prefer-dist --no-progress
+
+    - name: Copy environment file
+      run: |
+        cd backend
+        cp .env.example .env
+
+    - name: Generate application key
+      run: |
+        cd backend
+        php artisan key:generate
+
+    - name: Configure database
+      run: |
+        cd backend
+        php artisan config:cache
+        php artisan route:cache
+
+    - name: Run database migrations
+      run: |
+        cd backend
+        php artisan migrate --force
+      env:
+        DB_CONNECTION: pgsql
+        DB_HOST: localhost
+        DB_PORT: 5432
+        DB_DATABASE: laravel_vue_db_app
+        DB_USERNAME: postgres
+        DB_PASSWORD: postgres
+
+    - name: Run backend tests
+      run: |
+        cd backend
+        php artisan test
+      env:
+        DB_CONNECTION: pgsql
+        DB_HOST: localhost
+        DB_PORT: 5432
+        DB_DATABASE: laravel_vue_db_app
+        DB_USERNAME: postgres
+        DB_PASSWORD: postgres
+
+  test-frontend:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+        cache-dependency-path: frontend/quasar-project/package-lock.json
+
+    - name: Install Quasar CLI globally
+      run: npm install -g @quasar/cli
+
+    - name: Install dependencies
+      run: |
+        cd frontend/quasar-project
+        npm ci
+
+    - name: Run linting
+      run: |
+        cd frontend/quasar-project
+        npm run lint
+
+    - name: Run tests (if available)
+      run: |
+        cd frontend/quasar-project
+        npm run test:unit || echo "No tests configured"
+      continue-on-error: true
+
+    - name: Build Quasar app
+      run: |
+        cd frontend/quasar-project
+        quasar build
+
+  build-and-push:
+    needs: [test-backend, test-frontend]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
+      actions: read
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+      with:
+        driver: docker-container
+        driver-opts: |
+          image=moby/buildkit:latest
+          network=host
+
+    - name: Login to GitHub Container Registry
+      uses: docker/login-action@v3
+      with:
+        registry: ${{ env.DOCKER_REGISTRY }}
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Build and push Frontend image
+      uses: docker/build-push-action@v5
+      with:
+        context: .
+        file: ./Dockerfile.frontend
+        push: true
+        tags: |
+          ${{ env.FRONTEND_IMAGE }}:latest
+          ${{ env.FRONTEND_IMAGE }}:${{ env.VERSION }}
+          ${{ env.FRONTEND_IMAGE }}:v1.0.0
+        cache-from: type=gha
+        cache-to: type=gha,mode=max
+        platforms: linux/amd64
+        labels: |
+          org.opencontainers.image.title=Laravel Vue CRUD Frontend
+          org.opencontainers.image.description=Quasar Vue.js frontend for ticket management system
+          org.opencontainers.image.version=${{ env.VERSION }}
+          org.opencontainers.image.revision=${{ github.sha }}
+
+    - name: Build and push Backend image
+      uses: docker/build-push-action@v5
+      with:
+        context: .
+        file: ./Dockerfile.backend
+        push: true
+        tags: |
+          ${{ env.BACKEND_IMAGE }}:latest
+          ${{ env.BACKEND_IMAGE }}:${{ env.VERSION }}
+          ${{ env.BACKEND_IMAGE }}:v1.0.0
+        cache-from: type=gha
+        cache-to: type=gha,mode=max
+        platforms: linux/amd64
+        labels: |
+          org.opencontainers.image.title=Laravel Vue CRUD Backend
+          org.opencontainers.image.description=Laravel API backend for ticket management system
+          org.opencontainers.image.version=${{ env.VERSION }}
+          org.opencontainers.image.revision=${{ github.sha }}

@@ -378,16 +378,56 @@ docker-compose exec php php artisan test
 docker-compose exec php php artisan test --filter=TicketControllerTest
 ```
 
-## 📦 Deploy
+## Deployment
 
-### Produção com Docker
+### 1. Build and Push Images
 
 ```bash
-# Build para produção
-docker-compose -f docker-compose.prod.yml up -d
+# Build frontend image
+docker build -t ghcr.io/<your_repository>/laravel-vue-crud/frontend:v1.0.0 -f Dockerfile.frontend .
 
-# Verificar status
-docker-compose -f docker-compose.prod.yml ps
+# Build backend image
+docker build -t ghcr.io/<your_repository>/laravel-vue-crud/backend:v1.0.0 -f Dockerfile.backend .
+
+# Login to GitHub Container Registry
+echo YOUR_TOKEN_HERE | docker login ghcr.io -u murilolivorato --password-stdin
+
+# Push images to GitHub Container Registry
+docker push ghcr.io/<your_repository>/laravel-vue-crud/frontend:v1.0.0
+docker push ghcr.io/<your_repository>/laravel-vue-crud/backend:v1.0.0
+```
+
+
+### 2. Kubernetes Deployment
+
+```bash
+# Create namespace
+kubectl apply -f kube-manifests/namespaces.yaml
+
+# Create registry secret
+kubectl create secret docker-registry ghcr-secret \
+  --docker-server=ghcr.io \
+  --docker-username=<your-username> \
+  --docker-password=<your-password> \
+  --namespace=production
+
+# Deploy the application
+kubectl apply -f kube-manifests/
+```
+
+### 3. Verify Deployment
+
+```bash
+# Check pods status
+kubectl get pods -n production
+
+# Check services
+kubectl get services -n production
+
+# Check ingress
+kubectl get ingress -n production
+```
+
 ```
 
 ### Kubernetes (Opcional)
