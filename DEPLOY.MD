@@ -8,3 +8,6 @@ lk describe pod laravel-backend-55cb66fcd5-gbpfk -n production
 
 
 lk create secret docker-registry ghcr-secret --docker-server=ghcr.io --docker-username=murilolivorato --docker-password=YOUR_GITHUB_TOKEN --namespace=production
+
+
+lk rollout restart deployment/quasar-frontend -n production
