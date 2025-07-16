@@ -1,4 +1,4 @@
-name: Frontend CI/CD
+name: Frontend Vue-Quasar CI/CD
 
 on:
   push:
