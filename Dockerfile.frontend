@@ -1,22 +1,11 @@
 # build stage
-FROM node:lts-alpine as build-stage
+FROM node:lts-alpine AS build-stage
 
 # Set up the working directory
 WORKDIR /app
 
-# Copy package files first
-COPY frontend/quasar-project/package*.json ./
-COPY frontend/quasar-project/quasar.config.js ./
-COPY frontend/quasar-project/.quasar ./quasar
-COPY frontend/quasar-project/src ./src
-COPY frontend/quasar-project/public ./public
-COPY frontend/quasar-project/index.html ./
-COPY frontend/quasar-project/postcss.config.js ./
-COPY frontend/quasar-project/.editorconfig ./
-COPY frontend/quasar-project/.npmrc ./
-COPY frontend/quasar-project/jsconfig.json ./
-COPY frontend/quasar-project/eslint.config.js ./
-COPY frontend/quasar-project/.prettierrc.json ./
+# Copy the entire quasar project
+COPY frontend/quasar-project/ ./
 
 # Install dependencies and build the application
 RUN npm install && \
@@ -24,7 +13,7 @@ RUN npm install && \
     quasar build
 
 # production stage
-FROM nginx:stable-alpine as production-stage
+FROM nginx:stable-alpine AS production-stage
 
 # Create the node user and group
 RUN addgroup -g 1000 node && \
