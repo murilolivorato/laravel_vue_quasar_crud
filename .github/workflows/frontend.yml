@@ -59,7 +59,7 @@ jobs:
     - name: Build Quasar app
       run: |
         cd frontend/quasar-project
-        quasar build
+        VITE_API_URL=http://139.144.167.207 quasar build
 
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v3
