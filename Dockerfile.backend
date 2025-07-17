@@ -48,6 +48,10 @@ COPY docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 COPY --chown=www-data:www-data backend/ /var/www/html
 COPY --chown=www-data:www-data --from=deps /var/www/html/vendor /var/www/html/vendor
 
+
+# Create a minimal .env file for Laravel bootstrap
+RUN cp /var/www/html/.env.example /var/www/html/.env
+
 RUN composer dump-autoload --optimize
 RUN php artisan optimize
 
