@@ -56,7 +56,7 @@ jobs:
     - name: Install Composer dependencies
       run: |
         cd backend
-        composer install --prefer-dist --no-progress
+        composer install --prefer-dist --no-progress --no-dev
 
     - name: Copy environment file
       run: |

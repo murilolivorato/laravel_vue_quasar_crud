@@ -72,3 +72,6 @@ lk get services -n production | grep postgres
 
 # rollout
 lk rollout restart deployment/laravel-backend -n production
+
+# check the image
+ lk describe pod laravel-backend-6d856fdbf-qmf6t -n production | grep Image
