@@ -139,7 +139,8 @@ dist
 
 # Gatsby files
 .cache/
-public
+# Frontend public directory (not backend)
+frontend/public/
 
 # vuepress build output
 .vuepress/dist

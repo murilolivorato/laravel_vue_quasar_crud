@@ -69,3 +69,6 @@ lk exec -n production laravel-backend-6858888d59-9ljzz -- cp /var/www/html/.env.
 
 # get svc 
 lk get services -n production | grep postgres
+
+# rollout
+lk rollout restart deployment/laravel-backend -n production
