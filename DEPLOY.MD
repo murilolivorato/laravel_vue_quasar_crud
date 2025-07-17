@@ -75,3 +75,9 @@ lk rollout restart deployment/laravel-backend -n production
 
 # check the image
  lk describe pod laravel-backend-6d856fdbf-qmf6t -n production | grep Image
+
+# check the image
+lk exec -n production laravel-backend-64976bc775-8c2jj -- netstat -tlnp
+
+# check the image
+lk exec -n production laravel-backend-64976bc775-8c2jj -- curl -s http://localhost:80/api/health
