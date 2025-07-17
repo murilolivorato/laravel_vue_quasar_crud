@@ -25,3 +25,47 @@ lk exec -n production quasar-frontend-77ccdd8466-whfcw -- ls -la /
 
 ## get axios request
 lk exec -n production quasar-frontend-77ccdd8466-whfcw -- grep -o "http://[^\"]*" /usr/share/nginx/html/assets/axios-CxZ5SUMz.js
+
+
+# get backend pod 
+kubectl get pods -n production | grep backend
+
+# list backend files
+exec -n production laravel-backend-78446446c5-zwrl7 -- ls -la /var/www/html/
+
+# give permition storage in backend -
+lk exec -n production laravel-backend-78446446c5-zwrl7 -- chown -R www-data:www-data /var/www/html/storage/
+
+
+# deploy database fix
+lk exec -n production laravel-backend-78446446c5-zwrl7 -- ls -la /var/www/html/database/
+
+# get podtgress config
+lk get configmap postgres-config -n production -o yaml
+
+# check files in production
+lk exec -n production laravel-backend-78446446c5-zwrl7 -- ls -la /var/www/html   
+
+# create the .env from the .env.example
+lk exec -n production laravel-backend-78446446c5-zwrl7 -- cp /var/www/html/.env.example /var/www/html/.env
+
+# see the .env file
+lk exec -n production laravel-backend-78446446c5-zwrl7 -- cat /var/www/html/.env
+
+# change the n.env database
+lk exec -n production laravel-backend-78446446c5-zwrl7 -- sed -i 's/DB_DATABASE=laravel_vue_db_app/DB_DATABASE=laravel_gke_db/' /var/www/html/.env
+
+# migrate
+lk exec -n production laravel-backend-6858888d59-9ljzz -- php /var/www/html/artisan migrate --force
+
+# seed
+lk exec -n production laravel-backend-6858888d59-9ljzz -- php /var/www/html/artisan db:seed --class=TicketCategorySeeder --force
+
+# chenaging the connection of .env
+lk exec -n production laravel-backend-6858888d59-9ljzz -- cp /var/www/html/.env.example /var/www/html/.env
+
+
+# .env is desapiring -
+
+# get svc 
+lk get services -n production | grep postgres

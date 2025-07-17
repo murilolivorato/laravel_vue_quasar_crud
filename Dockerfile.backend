@@ -45,6 +45,10 @@ COPY docker/nginx.conf /etc/nginx/http.d/default.conf
 # Copy supervisor configuration
 COPY docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 
+# Copy startup script
+COPY docker/startup.sh /startup.sh
+RUN chmod +x /startup.sh
+
 COPY --chown=www-data:www-data backend/ /var/www/html
 COPY --chown=www-data:www-data --from=deps /var/www/html/vendor /var/www/html/vendor
 
@@ -54,8 +58,8 @@ RUN php artisan optimize
 # Set working directory
 WORKDIR /var/www/html
 
-# Start supervisord
-CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]
+# Start with our custom startup script
+CMD ["/startup.sh"]
 
 # Expose port 80
 EXPOSE 80
