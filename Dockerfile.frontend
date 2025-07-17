@@ -8,9 +8,10 @@ WORKDIR /app
 COPY frontend/quasar-project/ ./
 
 # Install dependencies and build the application
+ARG VITE_API_URL
 RUN npm install && \
     npm install -g @quasar/cli && \
-    quasar build
+    VITE_API_URL=$VITE_API_URL quasar build
 
 # production stage
 FROM nginx:stable-alpine AS production-stage

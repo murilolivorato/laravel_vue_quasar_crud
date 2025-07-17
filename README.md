@@ -471,4 +471,3 @@ Se você encontrar algum problema ou tiver dúvidas:
 ---
 
 **Desenvolvido com ❤️ usando Laravel e Quasar Framework**
-alias lk='kubectl --kubeconfig=/home/murilo/.kube/laravel-vue-crud-kubeconfig.yaml'
