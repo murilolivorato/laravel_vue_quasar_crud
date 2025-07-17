@@ -17,12 +17,13 @@
             dense
           />
 
-          <q-textarea
+          <q-input
             v-model="form.description"
             label="Descrição"
             :rules="[val => !!val || 'Descrição é obrigatória']"
             outlined
             dense
+            type="textarea"
             rows="3"
           />
 
@@ -106,8 +107,7 @@ const categoriesLoading = computed(() => categoriesStore.isLoading)
 const statusOptions = [
   { label: 'Aberto', value: 'open' },
   { label: 'Em Progresso', value: 'in_progress' },
-  { label: 'Resolvido', value: 'resolved' },
-  { label: 'Fechado', value: 'closed' }
+  { label: 'Resolvido', value: 'resolved' }
 ]
 
 const categoryOptions = computed(() => {
