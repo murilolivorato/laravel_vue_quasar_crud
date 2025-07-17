@@ -19,6 +19,7 @@ env:
   DOCKER_REGISTRY: ghcr.io
   VERSION: ${{ github.sha }}
   FRONTEND_IMAGE: ghcr.io/${{ github.repository }}/frontend
+  VITE_API_URL: http://139.144.167.207
 
 jobs:
   build-and-test:
