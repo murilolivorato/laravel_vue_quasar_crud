@@ -42,13 +42,11 @@ export default defineConfig((ctx) => {
         browser: [ 'es2022', 'firefox115', 'chrome115', 'safari14' ],
         node: 'node20'
       },
-      env: {
-        VITE_API_URL: ctx.dev
-          ? 'http://localhost'  // Development URL
-          : 'http://139.144.167.207'  // Production URL
-      },
+              env: {
+          VITE_API_URL: process.env.VITE_API_URL || (ctx.dev ? 'http://localhost' : 'http://139.144.167.207')
+        },
 
-      vueRouterMode: 'hash', // available values: 'hash', 'history'
+      vueRouterMode: 'history', // available values: 'hash', 'history'
       // vueRouterBase,
       // vueDevtools,
       // vueOptionsAPI: false,
