@@ -11,3 +11,5 @@ lk create secret docker-registry ghcr-secret --docker-server=ghcr.io --docker-us
 
 
 lk rollout restart deployment/quasar-frontend -n production
+
+lk exec -it laravel-backend-78446446c5-zwrl7 -n production -- curl -s http://localhost/api/health
